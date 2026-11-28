@@ -36,6 +36,10 @@
       url = "github:zoedsoupe/beam-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    crit = {
+      url = "github:tomasz-tomczyk/crit";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -49,6 +53,7 @@
       zen-browser,
       claudecode,
       elixir-overlay,
+      crit,
       ...
     }:
     let
@@ -74,20 +79,25 @@
 
       elixirOverlay = elixir-overlay.overlays.default;
 
+      critOverlay = final: prev: {
+        crit = crit.packages.${final.stdenv.hostPlatform.system}.default;
+      };
+
       trooperOverlays = [
         zenBrowserOverlay
         claudecode.overlays.default
         feynmanOverlay
         elixirOverlay
         zoteroOverlay
+        critOverlay
         (final: prev: {
           openldap = prev.openldap.overrideAttrs (_: { doCheck = false; });
         })
       ];
 
-      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay ];
+      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay critOverlay ];
 
-      devOverlays = [ elixirOverlay ];
+      devOverlays = [ elixirOverlay critOverlay ];
 
       # Workaround: five t2linux patches fail on linux_6_18 = 6.18.63 due to
       # stable-series backports that changed context lines. Remove this block

@@ -17,5 +17,6 @@
     beam28Packages.expert
     herdr
     openspec
+    crit
   ];
 }

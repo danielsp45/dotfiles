@@ -19,6 +19,26 @@
         "type": "github"
       }
     },
+    "crit": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795012330,
+        "narHash": "sha256-Z/on0F7o9agxcgdf/OYDxpFmHp/23yJpGfvTdOmizZ8=",
+        "owner": "tomasz-tomczyk",
+        "repo": "crit",
+        "rev": "7ef418470de45af4f43e6aa1c0b01b5942ce94ad",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tomasz-tomczyk",
+        "repo": "crit",
+        "type": "github"
+      }
+    },
     "elixir-overlay": {
       "inputs": {
         "nixpkgs": [
@@ -177,6 +197,7 @@
     "root": {
       "inputs": {
         "claudecode": "claudecode",
+        "crit": "crit",
         "elixir-overlay": "elixir-overlay",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
