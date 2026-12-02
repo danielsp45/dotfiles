@@ -11,8 +11,9 @@ qs ipc call quickSettings toggle
 
 ## Layout
 
-- **Header** — avatar, username, lock, and a power menu (Log Out / Suspend /
-  Reboot / Shutdown).
+- **Header** — battery pill (laptops) and optional settings gear. Lock, the
+  power menu and the per-device idle timeouts (lock, screen off, sleep) live in the NixOS
+  menu (`SystemInfoPanel.qml`, top-left of the bar).
 - **Wired banner** — when an Ethernet device is connected, a non-toggle
   "Wired / <connection>" row appears above the grid (the Wi-Fi tile stays put);
   tapping it opens network settings. Hidden when nothing is plugged in.
@@ -48,7 +49,7 @@ Process-backed `TailscaleService` (polls the `tailscale` CLI; parsing lives in
 | `pkexec` | "Authorize Tailscale operator" | authorization prompt fails |
 | Symbols Nerd Font | all icons | tofu glyphs |
 
-Lock uses `~/.local/share/config/bin/lock-screen`. To enable the header gear,
+To enable the header gear,
 set `UserHeader.settingsCommand` (no `gnome-control-center` is installed here).
 
 ## Theming

@@ -1,8 +1,8 @@
 // SystemInfoPanel.qml
-// System-info card that appears below the NixOS menu button.
+// Card that appears below the NixOS menu button: per-device idle timeouts
+// (lock, screen off, sleep) and session actions (lock / log out / suspend / restart / power off).
 // Design mirrors QuickSettingsPanel: same background, radius, shadow, and
-// slide-in animation. Data is fetched once on Component.onCompleted so the
-// values are ready before the user ever opens the popup.
+// slide-in animation.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -36,50 +36,44 @@ PopupWindow {
     implicitWidth: cardWidth + shadowMargin
     implicitHeight: card.implicitHeight + shadowMargin
 
-    // ---- system data ----
-    property string hostname:        "—"
-    property string kernelVersion:   "—"
-    property string hyprlandVersion: "—"
-    property string nixosVersion:    "—"
-    property string uptime:          "—"
+    // ---- idle timeouts (per device, stored by the idle-timeout script) ----
+    readonly property string idleTimeoutCmd: "~/.local/share/config/bin/idle-timeout"
+    // minutes per kind; -1 until read, 0 = never. Reassigned whole so
+    // bindings update.
+    property var timeouts: ({ lock: -1, screen: -1, suspend: -1 })
 
-    Component.onCompleted: {
-        hostnameProc.running   = true
-        kernelProc.running     = true
-        hyprlandProc.running   = true
-        nixosProc.running      = true
-        uptimeProc.running     = true
+    function setTimeout(kind, minutes) {
+        const t = Object.assign({}, win.timeouts)
+        t[kind] = minutes
+        win.timeouts = t
+        Quickshell.execDetached(["sh", "-c", win.idleTimeoutCmd + " set " + kind + " " + minutes])
     }
 
-    Process {
-        id: hostnameProc
-        command: ["hostname"]
-        stdout: StdioCollector { onStreamFinished: win.hostname = text.trim() }
+    function runAction(cmd) {
+        win.shown = false
+        Quickshell.execDetached(["sh", "-c", cmd])
     }
+
+    // Re-read on open in case another tool changed them.
+    onShownChanged: if (shown) timeoutsProc.running = true
+
+    Component.onCompleted: timeoutsProc.running = true
+
     Process {
-        id: kernelProc
-        command: ["uname", "-r"]
-        stdout: StdioCollector { onStreamFinished: win.kernelVersion = text.trim() }
-    }
-    Process {
-        id: hyprlandProc
-        command: ["sh", "-c", "hyprctl version 2>/dev/null | head -1"]
+        id: timeoutsProc
+        command: ["sh", "-c", win.idleTimeoutCmd + " get"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const m = text.match(/v\d+\.\d+\.\d+/)
-                win.hyprlandVersion = m ? m[0] : text.trim()
+                // "lock=5 screen=5 suspend=0"
+                const t = Object.assign({}, win.timeouts)
+                for (const pair of text.trim().split(/\s+/)) {
+                    const [k, v] = pair.split("=")
+                    const n = parseInt(v)
+                    if (k in t && !isNaN(n)) t[k] = n
+                }
+                win.timeouts = t
             }
         }
-    }
-    Process {
-        id: nixosProc
-        command: ["nixos-version"]
-        stdout: StdioCollector { onStreamFinished: win.nixosVersion = text.trim() }
-    }
-    Process {
-        id: uptimeProc
-        command: ["sh", "-c", "uptime -p | sed 's/^up //'"]
-        stdout: StdioCollector { onStreamFinished: win.uptime = text.trim() }
     }
 
     // ---- card ----
@@ -136,55 +130,135 @@ PopupWindow {
             width: win.cardWidth - Theme.pad * 2
             spacing: Theme.rowGap
 
-            // section label
-            Text {
-                text: "System"
-                color: Theme.subtext
-                font.pixelSize: 11
-                font.bold: true
-                Layout.fillWidth: true
-            }
-
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.divider }
-
-            // info rows
+            // ---- idle timeouts: one labelled segmented picker per kind ----
             Repeater {
                 model: [
-                    { icon: "󰒋", label: "Host",     value: win.hostname },
-                    { icon: "󰌽", label: "Kernel",   value: win.kernelVersion },
-                    { icon: "󰖲", label: "Hyprland", value: win.hyprlandVersion },
-                    { icon: "󱄅", label: "NixOS",    value: win.nixosVersion },
-                    { icon: "󰔛", label: "Uptime",   value: win.uptime }
+                    { kind: "lock",    icon: "󰌾", label: "Lock when idle",
+                      options: [0, 5, 10, 15, 30] },
+                    { kind: "screen",  icon: "󰶐", label: "Screen off when idle",
+                      options: [0, 5, 10, 15, 30] },
+                    { kind: "suspend", icon: "󰒲", label: "Sleep when idle",
+                      options: [0, 10, 15, 30, 60] }
                 ]
-                delegate: RowLayout {
+                delegate: ColumnLayout {
+                    id: picker
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: 6
 
-                    Text {
-                        text: modelData.icon
-                        font.family: "Symbols Nerd Font"
-                        font.pixelSize: 14
-                        color: Theme.accent
-                        Layout.preferredWidth: 18
-                        horizontalAlignment: Text.AlignHCenter
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                    Text {
-                        text: modelData.label
-                        color: Theme.subtext
-                        font.pixelSize: 12
-                        Layout.preferredWidth: 58
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                    Text {
-                        text: modelData.value
-                        color: Theme.text
-                        font.pixelSize: 12
-                        font.family: "monospace"
+                    RowLayout {
                         Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 10
+
+                        Text {
+                            text: picker.modelData.icon
+                            font.family: "Symbols Nerd Font"
+                            font.pixelSize: 14
+                            color: Theme.accent
+                            Layout.preferredWidth: 18
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                        Text {
+                            text: picker.modelData.label
+                            color: Theme.subtext
+                            font.pixelSize: 12
+                            Layout.fillWidth: true
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+
+                        Repeater {
+                            model: picker.modelData.options
+                            delegate: Rectangle {
+                                id: chip
+                                required property int modelData
+                                readonly property bool selected:
+                                    win.timeouts[picker.modelData.kind] === modelData
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 28
+                                radius: 14
+                                color: selected ? Theme.accent
+                                     : (chipTap.pressed || chipHover.hovered) ? Theme.surfaceAlt : Theme.surface
+                                Behavior on color { ColorAnimation { duration: 120 } }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: chip.modelData === 0 ? "Never"
+                                        : chip.modelData === 60 ? "1h"
+                                        : chip.modelData + "m"
+                                    font.pixelSize: 11
+                                    font.bold: chip.selected
+                                    color: chip.selected ? Theme.accentText : Theme.text
+                                }
+
+                                HoverHandler { id: chipHover }
+                                TapHandler {
+                                    id: chipTap
+                                    onTapped: win.setTimeout(picker.modelData.kind, chip.modelData)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---- session actions ----
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.divider }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        { icon: "󰌾", label: "Lock",      cmd: "~/.local/share/config/bin/lock-screen" },
+                        { icon: "󰍃", label: "Log Out",   cmd: "hyprctl dispatch 'hl.dsp.exit()'" },
+                        { icon: "󰒲", label: "Suspend",   cmd: "~/.local/share/config/bin/suspend" },
+                        { icon: "󰑓", label: "Restart",   cmd: "systemctl reboot" },
+                        { icon: "󰐥", label: "Power Off", cmd: "systemctl poweroff" }
+                    ]
+                    delegate: Item {
+                        id: action
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: actionCircle.height + actionLabel.implicitHeight + 6
+
+                        Rectangle {
+                            id: actionCircle
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 40; height: 40
+                            radius: 20
+                            color: (actionTap.pressed || actionHover.hovered)
+                                ? Theme.surfaceAlt : Theme.surface
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: action.modelData.icon
+                                font.family: "Symbols Nerd Font"
+                                font.pixelSize: 17
+                                color: Theme.text
+                            }
+
+                            HoverHandler { id: actionHover }
+                            TapHandler {
+                                id: actionTap
+                                onTapped: win.runAction(action.modelData.cmd)
+                            }
+                        }
+
+                        Text {
+                            id: actionLabel
+                            anchors.top: actionCircle.bottom
+                            anchors.topMargin: 6
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: action.modelData.label
+                            color: Theme.subtext
+                            font.pixelSize: 10
+                        }
                     }
                 }
             }

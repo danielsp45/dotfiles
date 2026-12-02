@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+# Per-device idle timeouts (lock, screen off, suspend), set from the bar's
+# NixOS menu. Values live in ~/.local/state/idle-timeouts/<kind> (not in the
+# dotfiles repo), so every machine keeps its own. 0 means never.
+#
+#   idle-timeout get                  print "lock=N screen=N suspend=N"
+#   idle-timeout get <kind>           print one value in minutes
+#   idle-timeout set <kind> <min>     store a value (0 = never)
+#   idle-timeout fire <kind> <min>    called by hypridle after <min> idle
+#                                     minutes; acts only if it matches
+#
+# kind: lock | screen | suspend
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/idle-timeouts"
+
+has_battery() { compgen -G "/sys/class/power_supply/BAT*" >/dev/null; }
+
+default_minutes() {
+  case "$1" in
+    lock)    echo 5 ;;
+    screen)  echo 5 ;;
+    suspend) if has_battery; then echo 10; else echo 0; fi ;;  # desktops never
+  esac
+}
+
+valid_kind() { [[ "$1" =~ ^(lock|screen|suspend)$ ]]; }
+
+get() {
+  local v
+  v=$(cat "$state_dir/$1" 2>/dev/null)
+  if [[ "$v" =~ ^[0-9]+$ ]]; then echo "$v"; else default_minutes "$1"; fi
+}
+
+usage() {
+  echo "usage: idle-timeout get [kind] | set <kind> <min> | fire <kind> <min>" >&2
+  exit 2
+}
+
+case "$1" in
+  get)
+    if [ -z "$2" ]; then
+      echo "lock=$(get lock) screen=$(get screen) suspend=$(get suspend)"
+    else
+      valid_kind "$2" || usage
+      get "$2"
+    fi
+    ;;
+  set)
+    valid_kind "$2" && [[ "$3" =~ ^[0-9]+$ ]] || usage
+    mkdir -p "$state_dir"
+    echo "$3" >"$state_dir/$2"
+    ;;
+  fire)
+    valid_kind "$2" && [[ "$3" =~ ^[0-9]+$ ]] || usage
+    [ "$3" != 0 ] && [ "$(get "$2")" = "$3" ] || exit 0
+    case "$2" in
+      lock)    loginctl lock-session ;;
+      screen)  hyprctl dispatch 'hl.dsp.dpms({ action = "off" })' ;;
+      suspend) systemctl suspend ;;
+    esac
+    ;;
+  *)
+    usage
+    ;;
+esac
