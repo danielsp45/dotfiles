@@ -19,10 +19,8 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # T2 Mac: nixos-hardware.nixosModules.apple-t2 + the patched kernel are
-  # wired up in flake.nix (extraModules), since they need the flake's
-  # nixos-hardware input in scope.
-  hardware.apple-t2.kernelChannel = "stable";
+  # T2 Mac support (nixos-hardware module + patched kernel) lives in
+  # hermes/t2.nix, imported from flake.nix since it needs the nixos-hardware input.
 
   # Touch Bar: tiny-dfr draws the media/function rows (via appletbdrm) and
   # switches to F1–F12 while Fn is held. Without it only the kernel's basic
