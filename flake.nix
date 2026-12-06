@@ -40,6 +40,11 @@
       url = "github:tomasz-tomczyk/crit";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Private repo; only the commit hash ends up in flake.lock.
+    ps5-switch-src = {
+      url = "git+ssh://git@github.com/chicoferreira/homelab?shallow=1";
+      flake = false;
+    };
   };
 
   outputs =
@@ -54,6 +59,7 @@
       claudecode,
       elixir-overlay,
       crit,
+      ps5-switch-src,
       ...
     }:
     let
@@ -68,6 +74,12 @@
 
       feynmanOverlay = final: prev: {
         feynman = final.callPackage ./pkgs/feynman { };
+      };
+
+      ps5SwitchOverlay = final: prev: {
+        ps5-switch = final.callPackage ./pkgs/ps5-switch {
+          src = "${ps5-switch-src}/stacks/ps5-switch";
+        };
       };
 
       zoteroOverlay = final: prev: {
@@ -90,6 +102,7 @@
         elixirOverlay
         zoteroOverlay
         critOverlay
+        ps5SwitchOverlay
         (final: prev: {
           openldap = prev.openldap.overrideAttrs (_: { doCheck = false; });
         })

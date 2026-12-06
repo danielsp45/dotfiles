@@ -1,0 +1,114 @@
+diff --git a/src/main.rs b/src/main.rs
+index c0a06bc..897be68 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -24,6 +24,12 @@ struct Config {
+     /// Input to return to when the PS5 sleeps
+     #[arg(long, env = "BACK_INPUT", default_value = "DP1")]
+     back_input: Input,
++
++    /// Use LG's input switch command (LG monitors ignore the standard one).
++    /// LG monitors don't report their input, so it only switches back if it
++    /// was the one that switched to the PS5.
++    #[arg(long, env = "LG_INPUT_SWITCH")]
++    lg: bool,
+ }
+ 
+ fn main() {
+@@ -40,13 +46,32 @@ fn main() {
+     );
+ 
+     let mut ps5 = Ps5::new(cfg.ps5_ip);
++    let mut switched_to_ps5 = false; // LG mode: the monitor can't tell us its input
+     loop {
+-        let result = if ps5.changed() {
+-            info!("PS5 awake");
+-            monitor::set_input(cfg.ps5_input)
+-        } else {
+-            info!("PS5 asleep");
+-            monitor::switch_from(cfg.ps5_input, cfg.back_input)
++        let result = match (ps5.changed(), cfg.lg) {
++            (true, false) => {
++                info!("PS5 awake");
++                monitor::set_input(cfg.ps5_input)
++            }
++            (false, false) => {
++                info!("PS5 asleep");
++                monitor::switch_from(cfg.ps5_input, cfg.back_input)
++            }
++            (true, true) => {
++                info!("PS5 awake");
++                let result = monitor::set_input_lg(cfg.ps5_input);
++                switched_to_ps5 = result.is_ok();
++                result
++            }
++            (false, true) if switched_to_ps5 => {
++                info!("PS5 asleep");
++                switched_to_ps5 = false;
++                monitor::set_input_lg(cfg.back_input)
++            }
++            (false, true) => {
++                info!("PS5 asleep, didn't switch to it, leaving the monitor");
++                Ok(())
++            }
+         };
+         if let Err(e) = result {
+             error!("switch failed: {e:#}");
+diff --git a/src/monitor.rs b/src/monitor.rs
+index 42e1bf1..76eac65 100644
+--- a/src/monitor.rs
++++ b/src/monitor.rs
+@@ -2,7 +2,7 @@
+ 
+ use anyhow::Context;
+ use ddc_hi::{Ddc, Display};
+-use std::{fmt, str::FromStr, thread, time::Duration};
++use std::{fmt, io::Write, str::FromStr, thread, time::Duration};
+ use tracing::info;
+ 
+ const INPUT_SOURCE: u8 = 0x60; // MCCS VCP feature code
+@@ -66,6 +66,44 @@ pub fn set_input(input: Input) -> anyhow::Result<()> {
+     Ok(())
+ }
+ 
++/// LG monitors accept the standard input switch (VCP 0x60) but ignore it. They
++/// switch on LG's own: VCP 0xF4 with LG input codes, sent from source address
++/// 0x50 instead of the standard 0x51. ddc-hi always sends 0x51, so the DDC/CI
++/// packet is written to the I2C device directly.
++pub fn set_input_lg(input: Input) -> anyhow::Result<()> {
++    let code = match input.0 {
++        0x11 => 0x90, // HDMI1
++        0x12 => 0x91, // HDMI2
++        0x0F => 0xD0, // DP1
++        0x10 => 0xD1, // DP2 / USB-C
++        _ => anyhow::bail!("no LG input code for {input}"),
++    };
++
++    const DDC_CI_ADDRESS: u8 = 0x37;
++    const LG_SOURCE_ADDRESS: u8 = 0x50;
++    const SET_VCP: u8 = 0x03;
++    const LG_INPUT_SOURCE: u8 = 0xF4;
++    // source, length (0x80 | 4 data bytes), opcode, feature, value high, value low, checksum
++    let mut packet = [LG_SOURCE_ADDRESS, 0x84, SET_VCP, LG_INPUT_SOURCE, 0x00, code, 0];
++    packet[6] = packet[..6]
++        .iter()
++        .fold(DDC_CI_ADDRESS << 1, |checksum, byte| checksum ^ byte);
++
++    let mut monitor = first_monitor()?;
++    let ddc_hi::Handle::I2cDevice(ddc) = &mut monitor.handle else {
++        anyhow::bail!("LG input switching needs a Linux /dev/i2c-* monitor");
++    };
++    let i2c = ddc.inner_mut();
++    retry(|| {
++        i2c.smbus_set_slave_address(DDC_CI_ADDRESS.into(), false)?;
++        i2c.write_all(&packet)?;
++        Ok(())
++    })
++    .context("set LG input")?;
++    info!("switched to {input} (LG)");
++    Ok(())
++}
++
+ /// Switches to `to` only if the monitor is currently on `from`,
+ /// so it never pulls you off an input you picked yourself.
+ pub fn switch_from(from: Input, to: Input) -> anyhow::Result<()> {

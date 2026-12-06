@@ -20,6 +20,7 @@
   dotfiles.modules.obs.enable = true;
   dotfiles.modules.virtualisation.enable = true;
   dotfiles.modules.nfs-client.enable = true;
+  dotfiles.modules.ps5-switch.enable = true;
 
   boot.kernelPackages = pkgs.linuxPackages;
 
@@ -32,6 +33,10 @@
   users.users.daniel.extraGroups = [
     "networkmanager" "wheel" "input" "daniel" "docker" "dialout" "uucp" "libvirtd" "bluetooth" "video"
   ];
+
+  # Start daniel's systemd --user services (rex.service) at boot and keep them
+  # running after logout, so Rex is reachable remotely.
+  users.users.daniel.linger = true;
 
   # ext4 has no uid/gid mount options; ownership lives on-disk, so chown the
   # mountpoint to daniel after it's mounted. A tmpfiles rule races the mount
