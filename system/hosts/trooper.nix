@@ -20,6 +20,7 @@
   dotfiles.modules.obs.enable = true;
   dotfiles.modules.virtualisation.enable = true;
   dotfiles.modules.nfs-client.enable = true;
+  dotfiles.modules.mullvad.enable = true;
 
   boot.kernelPackages = pkgs.linuxPackages;
 

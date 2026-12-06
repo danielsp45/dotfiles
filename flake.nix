@@ -15,6 +15,11 @@
     # dropped the Firefox ESR 140 that zotero needs, breaking the build
     # (NixOS/nixpkgs#568692). Drop this once the upstream fix lands.
     nixpkgs-zotero.url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
+    # Pinned to the last nixpkgs rev with a working Discord (1.0.166). 1.0.171
+    # only loads modules from build_info.json's localModulesRoot, which nixpkgs
+    # doesn't set, so it fails with "Cannot find module 'discord_desktop_core'"
+    # (NixOS/nixpkgs#587050). Drop this once the upstream fix lands.
+    nixpkgs-discord.url = "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158";
     claudecode.url = "github:sadjow/claude-code-nix";
     nixos = {
       url = "github:nixos/nixpkgs/nixos-unstable";
@@ -47,6 +52,7 @@
       self,
       nixpkgs,
       nixpkgs-zotero,
+      nixpkgs-discord,
       nixos-hardware,
       home-manager,
       nix-darwin,
@@ -77,6 +83,13 @@
         }).zotero;
       };
 
+      discordOverlay = final: prev: {
+        discord = (import nixpkgs-discord {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).discord;
+      };
+
       elixirOverlay = elixir-overlay.overlays.default;
 
       critOverlay = final: prev: {
@@ -89,13 +102,14 @@
         feynmanOverlay
         elixirOverlay
         zoteroOverlay
+        discordOverlay
         critOverlay
         (final: prev: {
           openldap = prev.openldap.overrideAttrs (_: { doCheck = false; });
         })
       ];
 
-      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay critOverlay ];
+      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay discordOverlay critOverlay ];
 
       devOverlays = [ elixirOverlay critOverlay ];
 
