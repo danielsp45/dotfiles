@@ -17,5 +17,5 @@ home-manager.lib.homeManagerConfiguration {
     ../home
     ../home/lib
     ../home/users/${username}.nix
-  ] ++ homeModules;
+  ] ++ homeModules ++ (cfg.extraHMModules or [ ]);
 }

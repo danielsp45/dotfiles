@@ -10,7 +10,7 @@ let
 
   homeModules = import ./homeModules.nix { inherit lib; };
 
-  baseHMModules = [ ../home ../home/lib ] ++ homeModules;
+  baseHMModules = [ ../home ../home/lib ] ++ homeModules ++ (cfg.extraHMModules or [ ]);
 in
 nixpkgs.lib.nixosSystem {
   inherit system;

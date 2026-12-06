@@ -40,6 +40,7 @@
       url = "github:tomasz-tomczyk/crit";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
     # Private repo; only the commit hash ends up in flake.lock.
     ps5-switch-src = {
       url = "git+ssh://git@github.com/chicoferreira/homelab?shallow=1";
@@ -59,6 +60,7 @@
       claudecode,
       elixir-overlay,
       crit,
+      rex,
       ps5-switch-src,
       ...
     }:
@@ -112,11 +114,22 @@
 
       devOverlays = [ elixirOverlay critOverlay ];
 
+      # Rex personal server: CLI + systemd --user rex.service.
+      # Needs `loginctl enable-linger daniel` to keep running after logout.
+      rexHMModules = [
+        rex.homeManagerModules.default
+        {
+          programs.rex.enable = true;
+          services.rex.enable = true;
+        }
+      ];
+
     in
     {
       nixosConfigurations = {
         trooper = mkNixosConfig "x86_64-linux" "trooper" {
           overlays = trooperOverlays;
+          extraHMModules = rexHMModules;
         };
 
         storm = mkNixosConfig "x86_64-linux" "storm" {
@@ -134,6 +147,7 @@
       homeConfigurations = {
         "daniel@trooper" = mkHomeConfig "x86_64-linux" "trooper" "daniel" {
           overlays = trooperOverlays;
+          extraHMModules = rexHMModules;
         };
         "daniel@storm" = mkHomeConfig "x86_64-linux" "storm" "daniel" {
           overlays = stormOverlays;
