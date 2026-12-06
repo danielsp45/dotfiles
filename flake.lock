@@ -210,6 +210,51 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1789632929,
+        "narHash": "sha256-j08lBbqaYwjsW0xy6Dh4MNZpQ/oSvLU1MLAo38OXphM=",
+        "rev": "a32edd7654519351e48e80372a928df336394670",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1075288.a32edd765451/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
+      }
+    },
+    "ps5-switch-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796460908,
+        "narHash": "sha256-+x3jf9rCv0pJE0YxQXxOif53fhNm/0D64OCn+btWfps=",
+        "ref": "refs/heads/main",
+        "rev": "52df2e105dc151b429c7304e3d0b6ac80213b5b4",
+        "shallow": true,
+        "type": "git",
+        "url": "ssh://git@github.com/chicoferreira/homelab"
+      },
+      "original": {
+        "shallow": true,
+        "type": "git",
+        "url": "ssh://git@github.com/chicoferreira/homelab"
+      }
+    },
+    "rex": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1796512898,
+        "narHash": "sha256-ni6s3g/0urtpfaA3/jT52N8Te1sDADG2ACqOuVj+zSM=",
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3035.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz"
+      }
+    },
     "root": {
       "inputs": {
         "claudecode": "claudecode",
@@ -222,6 +267,8 @@
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-discord": "nixpkgs-discord",
         "nixpkgs-zotero": "nixpkgs-zotero",
+        "ps5-switch-src": "ps5-switch-src",
+        "rex": "rex",
         "zen-browser": "zen-browser"
       }
     },
