@@ -21,6 +21,7 @@
   dotfiles.modules.virtualisation.enable = true;
   dotfiles.modules.nfs-client.enable = true;
   dotfiles.modules.ps5-switch.enable = true;
+  dotfiles.modules.mullvad.enable = true;
 
   boot.kernelPackages = pkgs.linuxPackages;
 

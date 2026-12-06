@@ -15,6 +15,7 @@
   dotfiles.modules.syncthing.enable = true;
   dotfiles.modules.programs.enable = true;
   dotfiles.modules.nfs-client.enable = true;
+  dotfiles.modules.mullvad.enable = true;
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -31,6 +32,23 @@
       MediaLayerDefault = true; # brightness/volume/media by default, Fn → F-keys
       ShowButtonOutlines = true;
       EnablePixelShift = true; # avoid burn-in
+      # Setting this replaces tiny-dfr's whole default media row, so the
+      # defaults are repeated here with a battery button added at the end.
+      MediaLayerKeys = [
+        { Icon = "brightness_low"; Action = "BrightnessDown"; }
+        { Icon = "brightness_high"; Action = "BrightnessUp"; }
+        { Icon = "mic_off"; Action = "MicMute"; }
+        { Icon = "search"; Action = "Search"; }
+        { Icon = "backlight_low"; Action = "IllumDown"; }
+        { Icon = "backlight_high"; Action = "IllumUp"; }
+        { Icon = "fast_rewind"; Action = "PreviousSong"; }
+        { Icon = "play_pause"; Action = "PlayPause"; }
+        { Icon = "fast_forward"; Action = "NextSong"; }
+        { Icon = "volume_off"; Action = "Mute"; }
+        { Icon = "volume_down"; Action = "VolumeDown"; }
+        { Icon = "volume_up"; Action = "VolumeUp"; }
+        { Battery = "both"; Action = "Battery"; }
+      ];
     };
   };
 
