@@ -18,6 +18,7 @@
     Service = {
       ExecStart = "${pkgs.elephant}/bin/elephant";
       Restart = "on-failure";
+      Environment = [ "XDG_SESSION_TYPE=wayland" ];
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
@@ -33,6 +34,7 @@
     Service = {
       ExecStart = "${pkgs.walker}/bin/walker --gapplication-service";
       Restart = "on-failure";
+      Environment = [ "XDG_SESSION_TYPE=wayland" ];
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
