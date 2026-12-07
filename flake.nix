@@ -45,6 +45,8 @@
       url = "github:tomasz-tomczyk/crit";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not following our nixpkgs: it marks fastmcp-slim broken; upstream's pinned one builds.
+    zotero-mcp.url = "github:54yyyu/zotero-mcp";
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
     # Private repo; only the commit hash ends up in flake.lock.
     ps5-switch-src = {
@@ -66,6 +68,7 @@
       claudecode,
       elixir-overlay,
       crit,
+      zotero-mcp,
       rex,
       ps5-switch-src,
       ...
@@ -97,6 +100,11 @@
         }).zotero;
       };
 
+      zoteroMcpOverlay = final: prev: {
+        zotero-mcp = zotero-mcp.packages.${final.stdenv.hostPlatform.system}.default;
+        zotero-mcp-skill = "${zotero-mcp}/src/zotero_mcp/skills/zotero-cli";
+      };
+
       discordOverlay = final: prev: {
         discord = (import nixpkgs-discord {
           inherit (final.stdenv.hostPlatform) system;
@@ -116,6 +124,7 @@
         feynmanOverlay
         elixirOverlay
         zoteroOverlay
+        zoteroMcpOverlay
         discordOverlay
         critOverlay
         ps5SwitchOverlay
@@ -124,7 +133,7 @@
         })
       ];
 
-      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay discordOverlay critOverlay ];
+      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay zoteroMcpOverlay discordOverlay critOverlay ];
 
       devOverlays = [ elixirOverlay critOverlay ];
 

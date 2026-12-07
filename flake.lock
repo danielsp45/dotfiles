@@ -223,6 +223,22 @@
         "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
       }
     },
+    "nixpkgs_5": {
+      "locked": {
+        "lastModified": 1792502884,
+        "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "02c087f3fe673c9e317f206a627cb6b910336dbe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "ps5-switch-src": {
       "flake": false,
       "locked": {
@@ -269,7 +285,8 @@
         "nixpkgs-zotero": "nixpkgs-zotero",
         "ps5-switch-src": "ps5-switch-src",
         "rex": "rex",
-        "zen-browser": "zen-browser"
+        "zen-browser": "zen-browser",
+        "zotero-mcp": "zotero-mcp"
       }
     },
     "systems": {
@@ -307,6 +324,24 @@
       "original": {
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
+        "type": "github"
+      }
+    },
+    "zotero-mcp": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_5"
+      },
+      "locked": {
+        "lastModified": 1796246268,
+        "narHash": "sha256-veL9jq29OQ9Cy907RKUbzufXhKnu4N7dW5F58hOZfIk=",
+        "owner": "54yyyu",
+        "repo": "zotero-mcp",
+        "rev": "c0193115e6023de267fa6ff22ba69aefb5c3ca5c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "54yyyu",
+        "repo": "zotero-mcp",
         "type": "github"
       }
     }
