@@ -19,8 +19,5 @@
   };
   home.file.".claude/commands" = mkSymlink "commands";
 
-  home.file.".claude/skills/docus" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/docus/.claude/skills/docs";
-    enable = true;
-  };
+  home.file.".claude/skills/docus" = mkSymlink "skills/docs";
 }
