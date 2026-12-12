@@ -18,5 +18,6 @@
     herdr
     openspec
     crit
+    t3code
   ];
 }

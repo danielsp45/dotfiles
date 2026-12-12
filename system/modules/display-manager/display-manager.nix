@@ -23,6 +23,10 @@
 
   services.displayManager.ly.enable = true;
   services.displayManager.sddm.wayland.enable = true;
+
+  # Unlock the GNOME keyring with the login password entered in ly.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.ly.enableGnomeKeyring = true;
   programs.hyprland.enable = true;
   programs.xwayland.enable = true;
 
