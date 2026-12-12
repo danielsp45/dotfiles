@@ -14,6 +14,8 @@ Item {
 
     // --- config ---
     readonly property int refreshMinutes: 15
+    // Open-Meteo answers 403 to curl's default User-Agent, so send our own.
+    readonly property string userAgent: "quickshell-weather/1.0"
     // "" = auto (locale/country), "metric", or "imperial".
     property string unitOverride: ""
 
@@ -81,7 +83,7 @@ Item {
             + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
             + "&forecast_days=4"
             + "&timezone=auto"
-        forecastProc.command = ["curl", "-fsS", "--max-time", "6", url]
+        forecastProc.command = ["curl", "-fsS", "-A", root.userAgent, "--max-time", "6", url]
         forecastProc.running = true
     }
 
@@ -101,7 +103,7 @@ Item {
         if (geocodeProc.running) return
         root._geocodeActive = root._geocodePending
         root.isGeocoding = true
-        geocodeProc.command = ["curl", "-fsS", "--max-time", "5",
+        geocodeProc.command = ["curl", "-fsS", "-A", root.userAgent, "--max-time", "5",
             "https://geocoding-api.open-meteo.com/v1/search?name="
             + encodeURIComponent(root._geocodeActive) + "&count=5&language=en&format=json"]
         geocodeProc.running = true
@@ -185,7 +187,7 @@ Item {
     Process {
         id: ipProc
         running: false
-        command: ["curl", "-fsS", "--max-time", "6", "http://ip-api.com/json?fields=city,country,lat,lon"]
+        command: ["curl", "-fsS", "-A", root.userAgent, "--max-time", "6", "http://ip-api.com/json?fields=city,country,lat,lon"]
         stdout: StdioCollector { id: ipOut; waitForEnd: true }
         onExited: function(exitCode) {
             if (exitCode === 0) {
