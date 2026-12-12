@@ -112,6 +112,10 @@
   boot.extraModprobeConfig = ''
     options tiny_power_button power_signal=30
   '';
+  # Newer kernels also deliver KEY_POWER to logind, whose default action is
+  # poweroff. Make it lock instead: logind signals the session and hypridle
+  # runs its lock_cmd. lock-screen ignores a second, overlapping request.
+  services.logind.settings.Login.HandlePowerKey = "lock";
   systemd.services.power-button-lock = {
     description = "Lock the screen on a power-button press";
     wantedBy = [ "sigpwr.target" ];
