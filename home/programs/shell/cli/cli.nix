@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, hostname, ... }:
 {
   home.packages = with pkgs; [
     ripgrep
@@ -17,8 +17,9 @@
     nmap
     mosh
     pandoc
-    texlive.combined.scheme-full
     opencode
     opencode-desktop
-  ];
+  ]
+  # texlive-full is ~15G; the cloudinhas have small root disks holding /nix.
+  ++ lib.optional (hostname != "cloudinha") texlive.combined.scheme-full;
 }
