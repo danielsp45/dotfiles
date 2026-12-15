@@ -18,6 +18,4 @@
     };
   };
   home.file.".claude/commands" = mkSymlink "commands";
-
-  home.file.".claude/skills/docs" = mkSymlink "skills/docs";
 }

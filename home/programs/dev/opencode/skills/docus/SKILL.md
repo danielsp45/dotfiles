@@ -1,11 +1,9 @@
 ---
-name: docs
-description: Find official web documentation for a programming topic, syntax, API, library, or tool. Use when the user runs /docs <query> or asks for "the docs for X".
-argument-hint: <what you want docs for, e.g. "integer data types in rust">
-allowed-tools: WebSearch, WebFetch, Agent
+name: docus
+description: Find official web documentation for a programming topic, syntax, API, library, or tool. Use when the user runs /docus <query> or asks for "the docs for X".
 ---
 
-# /docs: find documentation links
+# /docus: find documentation links
 
 Query: **$ARGUMENTS**
 
@@ -23,8 +21,8 @@ Return direct links to the best documentation pages for the query. Return one li
    - Language specifications or standards, when the user asks about exact semantics.
    - Well-known secondary references only if official docs are thin: Stack Overflow canonical answers, the project's GitHub README.
    - Avoid SEO tutorial farms (w3schools-style content mills, GeeksforGeeks, etc.) unless nothing better exists.
-3. **Search.** Use WebSearch with focused queries. Add `site:` filters for the official domain when you know it, e.g. `integer types site:doc.rust-lang.org`. Run independent searches in parallel.
-4. **Verify when unsure.** If a result title doesn't clearly match the concept, fetch the page (WebFetch, or the `web-fetch` agent if WebFetch is unavailable). Confirm it covers the topic, and find the exact section anchor (`#heading-id`) when possible.
+3. **Search.** Use your web search tool with focused queries. Add `site:` filters for the official domain when you know it, e.g. `integer types site:doc.rust-lang.org`. Run independent searches in parallel.
+4. **Verify when unsure.** If a result title doesn't clearly match the concept, fetch the page with your web fetch tool. Confirm it covers the topic, and find the exact section anchor (`#heading-id`) when possible.
 5. **Rank and trim.** Keep the 1 to 5 most useful links. Deep-link to the exact section, not the site homepage.
 
 ## Output format

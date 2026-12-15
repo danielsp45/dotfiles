@@ -19,5 +19,7 @@
     openspec
     crit
     t3code
+    opencode
+    opencode-desktop
   ];
 }

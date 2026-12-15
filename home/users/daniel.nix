@@ -63,6 +63,7 @@ in
   dotfiles.programs.zotero-mcp.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.feynman.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.claude.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
+  dotfiles.programs.opencode.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
   dotfiles.programs.zellij.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
 
   # macOS (darwin not yet migrated)
