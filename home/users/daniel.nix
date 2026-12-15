@@ -22,8 +22,8 @@ in
     "trooper"
     "storm"
     "ubuntu-vagrant"
-    "gsd-cluster"
     "hermes"
+    "cloudinha"
   ];
 
   # Shell — all Linux hosts
@@ -32,6 +32,7 @@ in
     "storm"
     "pandora"
     "hermes"
+    "cloudinha"
   ];
 
   # Terminals
