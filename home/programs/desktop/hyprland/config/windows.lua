@@ -105,4 +105,8 @@ hl.config({
         disable_hyprland_logo   = true, -- If true disables the random hyprland logo / anime girl background. :(
         focus_on_activate       = true,
     },
+
+    render = {
+      cm_auto_hdr = 0, -- Set to true to enable automatic HDR mode for compatible monitors
+    }
 })
