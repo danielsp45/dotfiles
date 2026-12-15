@@ -15,10 +15,12 @@
     clippy
     beam-overlay.elixir."1.20.5"
     beam28Packages.expert
-    herdr
     openspec
     crit
     t3code
+    herdr
+    herdr-desktop
+    herdr-core
     opencode
     opencode-desktop
   ];
