@@ -29,5 +29,6 @@ in
     nerd-fonts.ubuntu-mono
     nerd-fonts.caskaydia-cove
     nerd-fonts.iosevka
+    nerd-fonts.symbols-only
   ];
 }
