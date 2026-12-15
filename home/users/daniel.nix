@@ -61,6 +61,7 @@ in
     "hermes"
   ];
   dotfiles.programs.apps.enable = enableFor [ "trooper" "storm" "hermes" ];
+  dotfiles.programs.herdr.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.zotero-mcp.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.feynman.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.claude.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
