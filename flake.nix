@@ -177,7 +177,10 @@
         };
         "daniel@pandora" = mkHomeConfig "x86_64-linux" "pandora" "daniel" { };
         "daniel@hermes" = mkHomeConfig "x86_64-linux" "hermes" "daniel" { overlays = stormOverlays; };
-        "cloudinha" = mkHomeConfig "x86_64-linux" "cloudinha" "daniel" { overlays = devOverlays; };
+        "cloudinha" = mkHomeConfig "x86_64-linux" "cloudinha" "daniel" {
+          overlays = devOverlays;
+          homeUsername = "gsd";
+        };
       };
 
       darwinConfigurations = {
