@@ -148,6 +148,13 @@ keybinds {
         bind "Ctrl g" { SwitchToMode "Locked"; }
         bind "Ctrl q" { Quit; }
         bind "Alt n" { NewPane; }
+        // Toggle the opencode + terminal floating panes; opens them in the
+        // focused pane's directory if the tab has none yet (zellij.nix).
+        bind "Alt f" {
+            Run "zellij-workspace" {
+                background true
+            }
+        }
         bind "Alt i" { MoveTab "Left"; }
         bind "Alt o" { MoveTab "Right"; }
         bind "Alt h" "Alt Left" { MoveFocusOrTab "Left"; }
