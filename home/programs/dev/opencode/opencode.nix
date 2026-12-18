@@ -14,6 +14,8 @@
   };
 
   xdg.configFile."opencode/skills" = mkSymlink "skills";
+  xdg.configFile."opencode/agents" = mkSymlink "agents";
+  xdg.configFile."opencode/commands" = mkSymlink "commands";
 
   # Skills live in ./skills (linked above). zotero-cli is still linked into
   # ~/.claude/skills by zotero-mcp.nix, which opencode also reads.
