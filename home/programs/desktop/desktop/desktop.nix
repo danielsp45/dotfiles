@@ -36,6 +36,10 @@
     iptvnator
   ];
 
+  home.sessionVariables.SSH_AUTH_SOCK = "$HOME/.1password/agent.sock";
+  # Also reach systemd user services and anything launched outside a login shell.
+  systemd.user.sessionVariables.SSH_AUTH_SOCK = "%h/.1password/agent.sock";
+
   xdg.configFile."mpv/mpv.conf".text = ''
     cache=yes
     cache-secs=30

@@ -24,11 +24,15 @@
   services.displayManager.ly.enable = true;
   services.displayManager.sddm.wayland.enable = true;
 
+  programs.hyprland.enable = true;
+  programs.xwayland.enable = true;
+
   # Unlock the GNOME keyring with the login password entered in ly.
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.ly.enableGnomeKeyring = true;
-  programs.hyprland.enable = true;
-  programs.xwayland.enable = true;
+
+  # 1Password provides the SSH agent; don't let GNOME's gcr agent claim it.
+  services.gnome.gcr-ssh-agent.enable = false;
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
