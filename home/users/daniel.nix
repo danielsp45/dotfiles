@@ -61,12 +61,12 @@ in
     "hermes"
   ];
   dotfiles.programs.apps.enable = enableFor [ "trooper" "storm" "hermes" ];
-  dotfiles.programs.herdr.enable = enableFor [ "trooper" "storm" "hermes" ];
+  dotfiles.programs.herdr.enable = enableFor [ "trooper" "storm" "hermes" "cloudinha" ];
   dotfiles.programs.zotero-mcp.enable = enableFor [ "trooper" "storm" "hermes" ];
   dotfiles.programs.feynman.enable = enableFor [ "trooper" "storm" "hermes" ];
-  dotfiles.programs.claude.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
-  dotfiles.programs.opencode.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
-  dotfiles.programs.zellij.enable = enableFor [ "trooper" "storm" "pandora" "hermes" ];
+  dotfiles.programs.claude.enable = enableFor [ "trooper" "storm" "pandora" "hermes" "cloudinha" ];
+  dotfiles.programs.opencode.enable = enableFor [ "trooper" "storm" "pandora" "hermes" "cloudinha" ];
+  dotfiles.programs.zellij.enable = enableFor [ "trooper" "storm" "pandora" "hermes" "cloudinha" ];
 
   # macOS (darwin not yet migrated)
   dotfiles.programs.aerospace.enable = false;
