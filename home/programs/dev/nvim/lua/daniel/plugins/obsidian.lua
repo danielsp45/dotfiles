@@ -2,7 +2,12 @@ return {
   "obsidian-nvim/obsidian.nvim",
   version = "*",
   lazy = true,
-  ft = "markdown",
+  -- Load only for notes in the vault: the vault lives on the NAS, and setup()
+  -- would hang every markdown buffer while the NAS is unreachable.
+  event = {
+    "BufReadPre /mnt/nas/Documents/Obsidian/MentalOS/*.md",
+    "BufNewFile /mnt/nas/Documents/Obsidian/MentalOS/*.md",
+  },
   dependencies = {
     "nvim-lua/plenary.nvim",
   },
