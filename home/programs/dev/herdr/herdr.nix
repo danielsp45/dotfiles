@@ -21,15 +21,30 @@ let
     export { default } from "./gen/nix/main.js";
     EOF
   '';
+  # Dispatch agents to other machines and collect their results (see hc-task.sh).
+  hcTask = pkgs.writeShellApplication {
+    name = "hc-task";
+    runtimeInputs = with pkgs; [ herdr-core git openssh jq coreutils gawk gnused gnugrep util-linux ];
+    # Single-quoted remote commands are meant to expand on the remote side.
+    excludeShellChecks = [ "SC2016" "SC2029" ];
+    text = builtins.readFile ./hc-task.sh;
+  };
 in
 {
   home.packages = with pkgs; [
     herdr
     herdr-desktop
     herdr-core
+    hcTask
   ];
 
   xdg.configFile = {
+    # hc machines that take new tasks from hc-task dispatch (and /dispatch).
+    "hc-task/machines".text = ''
+      cloud105
+      cloud112
+      cloud117
+    '';
     "herdr-app/settings.json" = mkSymlink "config/settings.json";
     "herdr-app/keys.json" = mkSymlink "config/keys.json";
     "herdr-app/layouts/nvim.json".source = ./config/layouts/nvim.json;
