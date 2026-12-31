@@ -10,7 +10,9 @@ return {
       view = {
         side = "right",
       },
-      vim.api.nvim_set_keymap("n", "<S-n>", ":NvimTreeToggle<CR>", {noremap = true})
     }
+
+    vim.keymap.set("n", "<S-n>", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle file tree" })
+    vim.keymap.set("n", "<leader>n", "<cmd>NvimTreeFindFile!<CR>", { desc = "Show current file in tree" })
   end,
 }
