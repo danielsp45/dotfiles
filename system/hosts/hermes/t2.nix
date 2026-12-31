@@ -16,6 +16,9 @@ let
     # Backported upstream in 6.18.66.
     "5002-drm-appletbdrm-Add-suspend-and-resume-support.patch"
     "7002-drm-amdgpu-reset-VI-ASIC-on-MacBookPro15-1.patch"
+    # MacBookPro15,1-only i915 quirk (device 0x3e9b); hermes is a 16,2 and the
+    # hunk no longer applies on 6.18.71.
+    "2008-i915-4-lane-quirk-for-mbp15-1.patch"
   ];
 
   t2Patches = map
