@@ -5,7 +5,6 @@
     _1password-gui
     ansible
     devcontainer
-    flamegraph
     gparted
     networkmanager
     networkmanager-openvpn
@@ -18,12 +17,9 @@
     ifuse
     nwg-displays
     nextcloud-client
-    protonmail-desktop
-    proton-vpn
     google-chrome
     chromium
     caddy
-    ledger-live-desktop
     xclip
     wl-clipboard
     localsend

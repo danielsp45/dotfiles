@@ -23,5 +23,6 @@
     herdr-core
     opencode
     opencode-desktop
+    gh
   ];
 }

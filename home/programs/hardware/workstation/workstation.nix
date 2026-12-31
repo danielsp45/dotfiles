@@ -5,7 +5,6 @@
     tlaplusToolbox
     jdk21
     cmake
-    esphome
     duckdb
     cifs-utils
     borgmatic
