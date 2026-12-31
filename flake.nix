@@ -94,7 +94,6 @@
 
         inherit (final.unstable) 
           opencode
-          opencode-desktop
           herdr
           herdr-desktop
           herdr-core
