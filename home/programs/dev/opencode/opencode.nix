@@ -13,8 +13,9 @@ in
     # The opencode package is already installed by the cli and dev modules.
     package = null;
 
+    cli.theme = "opencode";
+
     settings = {
-      theme = "opencode";
       autoupdate = false;
       share = "manual";
       skills = [ "${cavemanSkills}" ];

@@ -18,6 +18,8 @@
   dotfiles.modules.mullvad.enable = true;
 
   boot.loader.systemd-boot.enable = true;
+  # The ESP is only 300M and each T2 kernel+initrd is ~58M.
+  boot.loader.systemd-boot.configurationLimit = 3;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # T2 Mac support (nixos-hardware module + patched kernel) lives in
