@@ -5,5 +5,10 @@
   },
   "font_ligatures": false,
   "minimum_contrast": 1,
-  "appearance": "dark"
+  "appearance": "dark",
+  "layouts": {
+    "main": {
+      "pane_gaps": "off"
+    }
+  }
 }

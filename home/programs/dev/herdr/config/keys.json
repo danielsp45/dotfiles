@@ -54,6 +54,16 @@
     "ctrl-,": "app.settings",
     "alt-o": "pane.split:right",
     "alt-e": "pane.split:down",
+    "alt-p": {
+      "command": "pane.split",
+      "args": {
+        "direction": "right",
+        "argv": [
+          "zsh", "-ic",
+          "herdr-opencode 40"
+        ]
+      }
+    },
     "alt-w": "pane.close",
     "alt-z": "pane.zoom",
     "ctrl-shift-l": "layout.switch",

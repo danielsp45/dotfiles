@@ -198,3 +198,65 @@ function remote-adgd() {
 	code --folder-uri "vscode-remote://ssh-remote+$(user)@deucalion/${folder}"
 }
 
+function screen-proportion-to-px() {
+  # This function receives a proportion in % and returns the amount in px based on the display being used
+  # Uses the focused Hyprland monitor, in logical px (i.e. after scaling and rotation)
+  # For example, if the proportion received is 50% and the screen has an horizontal size of 100px, it should return 50px
+  local proportion="${1%\%}" axis="${2:-width}" monitors
+
+  if [[ ! "$proportion" =~ '^([0-9]+([.][0-9]+)?|[.][0-9]+)$' ]]; then
+    echo "Usage: screen-proportion-to-px <percentage> [width|height]" >&2
+    return 1
+  fi
+
+  case "$axis" in
+    w|width) axis="width" ;;
+    h|height) axis="height" ;;
+    *)
+      echo "Error: Axis must be 'width' or 'height', got '$axis'." >&2
+      return 1
+      ;;
+  esac
+
+  if ! monitors=$(hyprctl monitors -j 2>/dev/null); then
+    echo "Error: Could not query the display, is Hyprland running?" >&2
+    return 1
+  fi
+
+  # Odd transforms are 90/270 degree rotations, which swap width and height
+  if ! print -r -- "$monitors" | jq -er --arg pct "$proportion" --arg axis "$axis" '
+    first(.[] | select(.focused))
+    | (if .transform % 2 == 1 then {width: .height, height: .width} else {width, height} end) as $size
+    | ($size[$axis] / .scale * ($pct | tonumber) / 100) | round
+  ' 2>/dev/null; then
+    echo "Error: Could not determine the size of the focused display." >&2
+    return 1
+  fi
+}
+
+
+# Runs opencode in the current herdr pane, first resizing the pane to the given
+# share of the screen, measured from the right edge (used by alt-p in herdr's keys.json)
+function herdr-opencode() {
+  local want app_status cols
+  local -F zoom font_size
+  local -i px
+
+  sleep 0.2 # let herdr finish sizing the new pane
+  if want=$(screen-proportion-to-px "${1:-36}") \
+    && app_status=$(herdr-app status 2>/dev/null) \
+    && zoom=$(jq -er '.zoom' <<< "$app_status") \
+    && font_size=$(jq -er '.font_size' <<< "$app_status") \
+    && cols=$(stty size < /dev/tty 2>/dev/null | cut -d' ' -f2) && (( cols > 0 )); then
+    # Current width: a cell is about 0.6 of the font size, plus 14px of padding
+    # per side. herdr multiplies px by the zoom, so divide by it.
+    px=$(( (cols * font_size * 0.6 + 28 * zoom - want) / zoom ))
+    if (( px > 0 )); then
+      herdr-app do pane.resize "{\"direction\":\"right\",\"px\":$px}" > /dev/null
+    elif (( px < 0 )); then
+      herdr-app do pane.resize "{\"direction\":\"left\",\"px\":$(( -px ))}" > /dev/null
+    fi
+  fi
+
+  opencode --continue
+}
