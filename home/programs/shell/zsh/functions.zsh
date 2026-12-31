@@ -3,7 +3,7 @@ function nx-update() {
 }
 
 function nx-rebuild() {
-  sudo nixos-rebuild switch --flake ~/.dotfiles#$(hostname)
+  nixos-rebuild switch --sudo --flake ~/.dotfiles#$(hostname)
 }
 
 function copy(){

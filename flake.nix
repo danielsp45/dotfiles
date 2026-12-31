@@ -9,7 +9,9 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    # For the few packages we want newer than stable; use them as pkgs.unstable.<name>.
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     # Pinned to the last nixpkgs rev where zotero builds. Current unstable
     # dropped the Firefox ESR 140 that zotero needs, breaking the build
@@ -21,15 +23,12 @@
     # (NixOS/nixpkgs#587050). Drop this once the upstream fix lands.
     nixpkgs-discord.url = "github:NixOS/nixpkgs/885ba4d038f10c3d17d7a92e8c3cc185b99c9158";
     claudecode.url = "github:sadjow/claude-code-nix";
-    nixos = {
-      url = "github:nixos/nixpkgs/nixos-unstable";
-    };
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
-      url = "github:LnL7/nix-darwin";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     zen-browser = {
@@ -54,6 +53,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-unstable,
       nixpkgs-zotero,
       nixpkgs-discord,
       nixos-hardware,
@@ -72,6 +72,28 @@
 
       mkNixosConfig = import ./lib/mkNixosConfig.nix { inherit nixpkgs home-manager; };
       mkHomeConfig = import ./lib/mkHomeConfig.nix { inherit nixpkgs home-manager; };
+
+      # pkgs.unstable.<name> gives a package from nixos-unstable.
+      unstableOverlay = final: prev: {
+        unstable = import nixpkgs-unstable {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        };
+
+        inherit (final.unstable) 
+          opencode
+          opencode-desktop
+          herdr
+          herdr-desktop
+          herdr-core
+          obs-studio
+          obs-studio-plugins
+          _1password-cli
+          _1password-gui
+          neovim
+          codex
+          ;
+      };
 
       zenBrowserOverlay = final: prev: {
         zen-browser = zen-browser.packages.${final.stdenv.hostPlatform.system}.default;
@@ -107,6 +129,7 @@
       };
 
       trooperOverlays = [
+        unstableOverlay
         zenBrowserOverlay
         claudecode.overlays.default
         feynmanOverlay
@@ -120,9 +143,11 @@
         })
       ];
 
-      stormOverlays = [ zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay zoteroMcpOverlay discordOverlay critOverlay ];
+      stormOverlays = [ unstableOverlay zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay zoteroMcpOverlay discordOverlay critOverlay ];
 
-      devOverlays = [ elixirOverlay critOverlay ];
+      serverOverlays = [ unstableOverlay ];
+
+      devOverlays = [ unstableOverlay elixirOverlay critOverlay ];
 
       # Rex personal server: CLI + systemd --user rex.service.
       # Needs `loginctl enable-linger daniel` to keep running after logout.
@@ -146,7 +171,9 @@
           overlays = stormOverlays;
         };
 
-        pandora = mkNixosConfig "x86_64-linux" "pandora" { };
+        pandora = mkNixosConfig "x86_64-linux" "pandora" {
+          overlays = serverOverlays;
+        };
 
         hermes = mkNixosConfig "x86_64-linux" "hermes" {
           overlays = stormOverlays;
@@ -162,7 +189,9 @@
         "daniel@storm" = mkHomeConfig "x86_64-linux" "storm" "daniel" {
           overlays = stormOverlays;
         };
-        "daniel@pandora" = mkHomeConfig "x86_64-linux" "pandora" "daniel" { };
+        "daniel@pandora" = mkHomeConfig "x86_64-linux" "pandora" "daniel" {
+          overlays = serverOverlays;
+        };
         "daniel@hermes" = mkHomeConfig "x86_64-linux" "hermes" "daniel" { overlays = stormOverlays; };
         "cloudinha" = mkHomeConfig "x86_64-linux" "cloudinha" "daniel" {
           overlays = devOverlays;
