@@ -46,6 +46,16 @@
     };
     # Not following our nixpkgs: it marks fastmcp-slim broken; upstream's pinned one builds.
     zotero-mcp.url = "github:54yyyu/zotero-mcp";
+    # Agent skills only, no flake outputs. Update with `nix flake update caveman`.
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
+    # OpenCode plugin, no flake outputs. It runs code: check the diff when updating.
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
   };
 
@@ -64,6 +74,8 @@
       elixir-overlay,
       crit,
       zotero-mcp,
+      caveman,
+      ponytail,
       rex,
       ...
     }:
@@ -115,6 +127,14 @@
         zotero-mcp-skill = "${zotero-mcp}/src/zotero_mcp/skills/zotero-cli";
       };
 
+      cavemanOverlay = final: prev: {
+        caveman-src = caveman;
+      };
+
+      ponytailOverlay = final: prev: {
+        ponytail-src = ponytail;
+      };
+
       discordOverlay = final: prev: {
         discord = (import nixpkgs-discord {
           inherit (final.stdenv.hostPlatform) system;
@@ -136,6 +156,8 @@
         elixirOverlay
         zoteroOverlay
         zoteroMcpOverlay
+        cavemanOverlay
+        ponytailOverlay
         discordOverlay
         critOverlay
         (final: prev: {
@@ -143,11 +165,11 @@
         })
       ];
 
-      stormOverlays = [ unstableOverlay zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay zoteroMcpOverlay discordOverlay critOverlay ];
+      stormOverlays = [ unstableOverlay zenBrowserOverlay claudecode.overlays.default feynmanOverlay elixirOverlay zoteroOverlay zoteroMcpOverlay cavemanOverlay ponytailOverlay discordOverlay critOverlay ];
 
-      serverOverlays = [ unstableOverlay ];
+      serverOverlays = [ unstableOverlay cavemanOverlay ponytailOverlay ];
 
-      devOverlays = [ unstableOverlay elixirOverlay critOverlay ];
+      devOverlays = [ unstableOverlay cavemanOverlay ponytailOverlay elixirOverlay critOverlay ];
 
       # Rex personal server: CLI + systemd --user rex.service.
       # Needs `loginctl enable-linger daniel` to keep running after logout.

@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "caveman": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797996518,
+        "narHash": "sha256-I+2vZbJu/HXtbxy3pHch7eIymKoi3QxZ5zzUNmxBcTQ=",
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "rev": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "type": "github"
+      }
+    },
     "claudecode": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -258,6 +274,22 @@
         "type": "github"
       }
     },
+    "ponytail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797270297,
+        "narHash": "sha256-HEOaEVuNmyjMYNSpZwHJxjfgYRbBqvaqqzYOs4zl7g8=",
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "type": "github"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": "nixpkgs_4"
@@ -275,6 +307,7 @@
     },
     "root": {
       "inputs": {
+        "caveman": "caveman",
         "claudecode": "claudecode",
         "crit": "crit",
         "elixir-overlay": "elixir-overlay",
@@ -285,6 +318,7 @@
         "nixpkgs-discord": "nixpkgs-discord",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixpkgs-zotero": "nixpkgs-zotero",
+        "ponytail": "ponytail",
         "rex": "rex",
         "zen-browser": "zen-browser",
         "zotero-mcp": "zotero-mcp"
