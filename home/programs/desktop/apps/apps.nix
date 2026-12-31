@@ -14,5 +14,6 @@
     gvfs
     jellyfin
     stremio-linux-shell
+    grok-bot
   ];
 }

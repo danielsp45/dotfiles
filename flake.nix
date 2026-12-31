@@ -94,6 +94,7 @@
 
         inherit (final.unstable) 
           opencode
+          grok-bot
           herdr
           herdr-desktop
           herdr-core
